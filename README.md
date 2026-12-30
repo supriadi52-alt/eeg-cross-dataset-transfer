@@ -77,6 +77,7 @@ python ../src/queue_deep.py            # 6  deep models, two GPUs
 python ../src/queue_deep.py matched    #    the same with matched size
 python ../src/summarise_transfer.py    # 7  accuracy, AUROC, intervals
 python ../src/summarise_features.py    # 8  summary features and counts
+python ../src/figures.py               #    figures 2 and 3, from the files in results/
 ```
 
 All steps can be interrupted and repeated; finished recordings and runs are skipped. The number of parallel processes is set with `NJ`.
@@ -91,4 +92,4 @@ information; the code reads only the signals and the channel names, and these he
 
 ## Use of AI tools
 
-The code was written with the assistance of Claude (Anthropic), as stated in the article.
+The code was written with the assistance of Claude (Anthropic).
