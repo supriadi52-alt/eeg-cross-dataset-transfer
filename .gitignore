@@ -1,0 +1,16 @@
+# EEG data, person-level tables and local outputs are never committed
+*.edf
+*.bdf
+*.set
+*.fdt
+*.mat
+*.npz
+*.npy
+persons.csv
+recordings.csv
+work/
+data/
+clean/
+runs/
+log/
+__pycache__/
