@@ -58,6 +58,10 @@ Obtain the datasets from their providers and place each in its own folder under 
 | `ADFSU` | ADFSU (`EEG_data.zip`) | osf.io/2v5md |
 | `APAVA` | APAVA | osf.io/jbysn |
 
+Notes on the data: recordings with incomplete or unreadable files were not used (14 controls in BrainLat, three patients in EDRA). HUSM and
+Racz each contain two pairs of identical recordings under different participant numbers, and ADFSU one recording under five numbers; they were
+kept as released. ADFSU and EDRA are described as filtered up to 30 and 40 Hz before release.
+
 ## Running
 
 ```bash
