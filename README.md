@@ -15,7 +15,7 @@ regression, EEGNet, EEG Conformer, Medformer and LaBraM.
 ```
 src/        code, one script per step
 results/    every number of the article, at the level of datasets and disorders
-figures/    figures 1-5 of the article
+figures/    figures 1-6 of the article; figure 1 is editable in draw.io
 ```
 
 No EEG data and no information on individual persons are included.
@@ -27,12 +27,13 @@ Tasks: `pd` Parkinson, `dep` depression, `sz` schizophrenia, `ad` Alzheimer. Set
 
 | File | Content | Article |
 | --- | --- | --- |
-| `transfer_per_dataset.csv` | Accuracy (%) and AUROC (x100) of every model on every test dataset, mean and SD over seeds. Includes the age and sex baseline and one support vector machine per feature group | Tables 4 and 6 |
+| `transfer_per_dataset.csv` | Accuracy (%) and AUROC (x100) of every model on every test dataset, mean and SD over seeds. Includes the age and sex baseline and one support vector machine per feature group | Table 4, table 6, figure 3 |
 | `transfer_disorder_means.csv` | Mean per disorder with 95% bootstrap intervals | Table 5, figure 2 |
 | `transfer_differences.csv` | Matched minus within (`ci_low`, `ci_high`) and all persons minus matched (`ci_low_2`, `ci_high_2`), percentage points | Table 5 and text |
-| `feature_effects.csv` | Every feature in every dataset: Hedges' g (patients minus controls), weighted average, I2, p and q values, and the effects after age and sex, in the other eye state and OFF medication | Table 6, RQ2 and RQ3 |
-| `feature_summary.json` | Effects of the summary features averaged over channels, effects per 1 Hz bin, counts of significant features | Figures 3 and 4, table 6 |
-| `transfer_factors.csv` | Separation within the dataset, agreement of effects, and share classified as patients, per test dataset | Figure 5 |
+| `feature_effects.csv` | Every feature in every dataset: Hedges' g (patients minus controls), weighted average, I2, p and q values, and the effects after age and sex, in the other eye state and OFF medication | Figure 3, RQ2 and RQ3 |
+| `feature_summary.json` | Effects of the summary features averaged over channels, effects per 1 Hz bin, counts of significant features | Figures 3, 4 and 5 |
+| `transfer_factors.csv` | Separation within the dataset, agreement of effects, and share classified as patients, per test dataset | Figure 6 |
+| `random_effects_summary.csv` | Number of significant features with the fixed-effects and the random-effects average | RQ2 and RQ3, text |
 
 In `feature_effects.csv`, `persists_*` is the outcome of each test and applies to features with `sig = True`. Absolute features
 (`abs`, `offset`, `activity`) are not given for BrainLat, because the amplitude of its groups differs.
@@ -69,6 +70,7 @@ python ../src/preprocess.py            # 1  250 Hz, notch, 1-45 Hz, average refe
 python ../src/prepare.py               # 2  one array per disorder, persons.csv
 python ../src/features.py pd dep sz ad # 3  EEG features (GPU)
 python ../src/feature_effects.py       # 4  effects per dataset, averages, tests of non-disease factors
+python ../src/random_effects.py        #    sensitivity analysis with random effects
 python ../src/classical.py             # 5a support vector machine, tangent space, age and sex
 python ../src/classical_matched.py     # 5b the same with matched size
 python ../src/queue_deep.py            # 6  deep models, two GPUs
