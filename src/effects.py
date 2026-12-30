@@ -1,4 +1,4 @@
-"""Effect sizes, fixed-effects average, false discovery rate and adjustment for age and sex."""
+"""Effect sizes, random-effects average, false discovery rate and adjustment for age and sex."""
 
 import numpy as np
 from scipy.stats import norm
@@ -16,24 +16,25 @@ def hedges_g(a, b):
     return (g, v)
 
 
-def pool_effects(G, V):
-    """Precision-weighted average -> g, SE, number of datasets, I2, p."""
-    w = 1 / V
+def pool_effects(G, V, method="random"):
+    """Average effect over datasets -> g, SE, number of datasets, I2, p.
+
+    random: DerSimonian and Laird (article). fixed: weights 1/v (sensitivity analysis)."""
     m = np.isfinite(G)
-    w = np.where(m, w, 0)
-    s = w.sum(0)
-    s = np.where(s > 0, s, np.nan)
-    g = np.nansum(w * np.where(m, G, 0), 0) / s
+    g = np.where(m, G, 0)
+    w = np.where(m, 1 / np.where(m, V, 1), 0)
     k = m.sum(0)
-    Q = (w * (np.where(m, G, 0) - g) ** 2).sum(0)
+    s = np.where(k > 0, w.sum(0), np.nan)
+    Q = (w * (g - (w * g).sum(0) / s) ** 2).sum(0)
+    I2 = np.where(k > 1, np.clip((Q - (k - 1)) / np.where(Q > 0, Q, 1), 0, 1), np.nan)
+    if method == "random":
+        c = s - (w**2).sum(0) / s
+        tau2 = np.where(k > 1, np.clip((Q - (k - 1)) / np.where(c > 0, c, 1), 0, None), 0)
+        w = np.where(m, 1 / (np.where(m, V, 1) + tau2), 0)
+        s = np.where(k > 0, w.sum(0), np.nan)
+    a = (w * g).sum(0) / s
     se = np.sqrt(1 / s)
-    return (
-        g,
-        se,
-        k,
-        np.where(k > 1, np.clip((Q - (k - 1)) / np.where(Q > 0, Q, 1), 0, 1), np.nan),
-        2 * norm.sf(np.abs(g / se)),
-    )
+    return a, se, k, I2, 2 * norm.sf(np.abs(a / se))
 
 
 def benjamini_hochberg(p):

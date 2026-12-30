@@ -1,4 +1,4 @@
-"""Step 7. Accuracy and AUROC per dataset, disorder means with bootstrap intervals, OFF recordings and the factors related to transfer
+"""Step 7. Balanced accuracy and AUROC per dataset, disorder means with bootstrap intervals, OFF recordings and the factors related to transfer
 -> transfer_summary.json and transfer_factors.csv."""
 
 import json, numpy as np, os, warnings, pandas as pd
@@ -33,7 +33,8 @@ def load_runs(m, t, c, d):
     return S
 
 
-a_ = lambda p, y: 100 * ((p >= 0.5) == y).mean()
+bal = lambda ok, y: 50 * (ok[y == 1].mean() + ok[y == 0].mean())  # balanced accuracy
+a_ = lambda p, y: bal((p >= 0.5) == y, y)
 for m in M + ["AgeSex", "SVM-spectral", "SVM-interchannel", "SVM-time", "SVM-asymmetry"]:
     for t in DATASETS:
         for d in DATASETS[t]:
@@ -73,7 +74,7 @@ def bootstrap(m, t, PT):
         (d, c): (
             np.mean([s[0] for s in PT[d, c]], 0),
             PT[d, c][0][1],
-            100 * np.mean([(s[0] >= 0.5) == s[1] for s in PT[d, c]], 0),
+            np.mean([(s[0] >= 0.5) == s[1] for s in PT[d, c]], 0),
         )
         for d in D
         for c in B
@@ -84,7 +85,7 @@ def bootstrap(m, t, PT):
             y = Q[d, "transfer"][1]
             ix[d] = np.concatenate([r.choice(np.where(y == k)[0], (y == k).sum()) for k in (0, 1)])
         for c in B:
-            B[c].append(np.mean([Q[d, c][2][ix[d]].mean() for d in D]))
+            B[c].append(np.mean([bal(Q[d, c][2][ix[d]], Q[d, c][1][ix[d]]) for d in D]))
             U[c].append(np.mean([fast_auc(Q[d, c][0][ix[d]], Q[d, c][1][ix[d]]) for d in D]))
     B = {c: np.array(v) for c, v in B.items()}
     q = lambda v: np.percentile(v, [2.5, 97.5]).round(1).tolist()

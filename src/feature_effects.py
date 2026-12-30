@@ -47,6 +47,9 @@ for task in ("pd", "dep", "sz", "ad"):
         )
     )
     t["sig"] = q_ < 0.05
+    fixed = pool_effects(A, B, "fixed")[4]
+    fixed[k < 2] = np.nan
+    t["sig_fixed"] = benjamini_hochberg(fixed) < 0.05
     Ga, Va, Gu, Vu = ([], [], [], [])
     used = []
     for d in DATASETS[task]:

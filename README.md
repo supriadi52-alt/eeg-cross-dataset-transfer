@@ -27,13 +27,13 @@ Tasks: `pd` Parkinson, `dep` depression, `sz` schizophrenia, `ad` Alzheimer. Set
 
 | File | Content | Article |
 | --- | --- | --- |
-| `transfer_per_dataset.csv` | Accuracy (%) and AUROC (x100) of every model on every test dataset, mean and SD over seeds. Includes the age and sex baseline and one support vector machine per feature group | Table 4, table 6, figure 3 |
+| `transfer_per_dataset.csv` | Balanced accuracy (%) and AUROC (x100) of every model on every test dataset, mean and SD over seeds. Includes the age and sex baseline and one support vector machine per feature group | Tables 4 and 6, figures 3 and 6 |
 | `transfer_disorder_means.csv` | Mean per disorder with 95% bootstrap intervals | Table 5, figure 2 |
 | `transfer_differences.csv` | Matched minus within (`ci_low`, `ci_high`) and all persons minus matched (`ci_low_2`, `ci_high_2`), percentage points | Table 5 and text |
-| `feature_effects.csv` | Every feature in every dataset: Hedges' g (patients minus controls), weighted average, I2, p and q values, and the effects after age and sex, in the other eye state and OFF medication | Figure 3, RQ2 and RQ3 |
-| `feature_summary.json` | Effects of the summary features averaged over channels, effects per 1 Hz bin, counts of significant features | Figures 3, 4 and 5 |
-| `transfer_factors.csv` | Separation within the dataset, agreement of effects, and share classified as patients, per test dataset | Figure 6 |
-| `random_effects_summary.csv` | Number of significant features with the fixed-effects and the random-effects average | RQ2 and RQ3, text |
+| `feature_effects.csv` | Every feature in every dataset: Hedges' g (patients minus controls), random-effects average, I2, p and q values, significance with fixed effects (`sig_fixed`), and the effects after age and sex, in the other eye state and OFF medication | Figure 3, RQ2 and RQ3 |
+| `feature_summary.json` | Effects of the summary features averaged over channels, effects per 1 Hz bin, counts of significant features | Figures 4 and 5 |
+| `transfer_factors.csv` | Performance within the dataset, agreement of effects, and share classified as patients, per test dataset | Figure 6 |
+| `sensitivity_average.csv` | Number of significant features with random effects, fixed effects and the Hartung-Knapp interval | Text |
 
 In `feature_effects.csv`, `persists_*` is the outcome of each test and applies to features with `sig = True`. Absolute features
 (`abs`, `offset`, `activity`) are not given for BrainLat, because the amplitude of its groups differs.
@@ -74,14 +74,15 @@ python ../src/preprocess.py            # 1  250 Hz, notch, 1-45 Hz, average refe
 python ../src/prepare.py               # 2  one array per disorder, persons.csv
 python ../src/features.py pd dep sz ad # 3  EEG features (GPU)
 python ../src/feature_effects.py       # 4  effects per dataset, averages, tests of non-disease factors
-python ../src/random_effects.py        #    sensitivity analysis with random effects
 python ../src/classical.py             # 5a support vector machine, tangent space, age and sex
 python ../src/classical_matched.py     # 5b the same with matched size
 python ../src/queue_deep.py            # 6  deep models, two GPUs
 python ../src/queue_deep.py matched    #    the same with matched size
-python ../src/summarise_transfer.py    # 7  accuracy, AUROC, intervals
+python ../src/summarise_transfer.py    # 7  balanced accuracy, AUROC, intervals
 python ../src/summarise_features.py    # 8  summary features and counts
-python ../src/figures.py               #    figures 2 and 3, from the files in results/
+python ../src/sensitivity.py           #    other ways of averaging
+python ../src/export_results.py ../results  # 9
+python ../src/figures.py               #    figures 2 to 6, from the files in results/
 ```
 
 All steps can be interrupted and repeated; finished recordings and runs are skipped. The number of parallel processes is set with `NJ`.
