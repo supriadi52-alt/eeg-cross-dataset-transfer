@@ -1,4 +1,4 @@
-"""Figures 2 to 6 of the article, drawn from the files in results/. Optional argument: output folder."""
+"""Figures 2 to 6 of the article and supplementary figure S1, drawn from the files in results/. Optional argument: output folder."""
 
 import json, sys
 from pathlib import Path
@@ -6,6 +6,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np, pandas as pd
+from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,10 +74,21 @@ def figure4():
     colours = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
     lines = ["-", "--", "-.", ":", (0, (5, 1, 1, 1, 1, 1)), (0, (1, 1))]
     f = np.arange(1, 45) + 0.5
-    fig, ax = plt.subplots(2, 4, figsize=(WIDTH, 4.6), layout="constrained", gridspec_kw=dict(height_ratios=[1, 1.25]))
+    F = pd.read_csv(RES / "feature_effects.csv", low_memory=False)
+    true = lambda x: x.astype(str) == "True"
+    F = F[F.feature == "rel"].assign(Hz=lambda q: q.band.astype(int), significant=lambda q: true(q.sig) * np.sign(q.g_average))
+    F["remaining"] = F.significant * true(F.persists_age_sex) * true(F.persists_eye) * ((F.task != "pd") | true(F.persists_OFF))
+    shades = ["#1F5F9E", "#A6C8E4", "#FFFFFF", "#F4B9A0", "#B2332B"]
+    fig, ax = plt.subplots(3, 4, figsize=(WIDTH, 5.5), layout="constrained", gridspec_kw=dict(height_ratios=[1, 0.17, 1.25]))
     for j, t in enumerate(NAMES):
         v = {k: np.array(x, float) if k not in ("ds", "names", "ds_eye") else x for k, x in J[t].items()}
-        a, b = ax[:, j]
+        a, c_, b = ax[:, j]
+        M = F[F.task == t].groupby("Hz")[["significant", "remaining"]].mean().T.to_numpy() * 100
+        M = np.select([M <= -50, M < 0, M == 0, M < 50], [0, 1, 2, 3], 4)
+        c_.imshow(M, aspect="auto", cmap=ListedColormap(shades), vmin=-0.5, vmax=4.5, extent=(1, 45, 2, 0), interpolation="nearest")
+        c_.axhline(1, color="#888888", lw=0.5)
+        c_.set(xticks=[4, 13, 30, 45], xlabel="Frequency (Hz)", yticks=[0.5, 1.5], yticklabels=["Significant", "After tests"] if j == 0 else ["", ""])
+        c_.spines[["top", "right"]].set_visible(True)
         H = []
         for i, d in enumerate(v["ds"]):
             H += a.plot(f, v["curve"][i], color=colours[i], ls=lines[i], lw=0.9, marker="os^DvP"[i], markevery=(3 + 2 * i, 14), ms=2.8, mfc="none", mew=0.7, label=DATASET.get(d, d))
@@ -84,7 +97,7 @@ def figure4():
         a.fill_between(f, c - 1.96 * s, c + 1.96 * s, color="k", alpha=0.18, lw=0)
         H += a.plot(f, c, color="k", lw=1.6, label="Average")
         a.axhline(0, color="#888888", lw=0.7)
-        a.set(xlim=(1, 45), xticks=[4, 13, 30, 45], ylim=(-1.8, 3.0), yticks=[-1, 0, 1, 2, 3], xlabel="Frequency (Hz)", title=f"({'abcd'[j]}) {NAMES[t]}")
+        a.set(xlim=(1, 45), xticks=[4, 13, 30, 45], ylim=(-1.8, 3.0), yticks=[-1, 0, 1, 2, 3], xticklabels=[], title=f"({'abcd'[j]}) {NAMES[t]}")
         b.errorbar(v["gp"], Y - 0.27, xerr=1.96 * v["sep"], fmt="D", ms=2.6, color="k", lw=1.1)
         b.axvline(0, color="#888888", lw=0.7)
         b.set_yticks(Y, FEATURES if j == 0 else [""] * 9)
@@ -95,6 +108,8 @@ def figure4():
             a.set_yticklabels([])
         b.legend(handles=H, loc="upper center", bbox_to_anchor=(0.47, -0.27), ncols=2, fontsize=6.5, handlelength=1.2, columnspacing=0.4, handletextpad=0.25, labelspacing=0.2, borderaxespad=0)
     ax[0, 0].set_ylabel("Hedges' g")
+    names = ["Lower in patients, at least half of the channels", "Lower, fewer channels", "", "Higher, fewer channels", "Higher in patients, at least half of the channels"]
+    fig.legend(handles=[Patch(fc=shades[k], ec="#555555", lw=0.5, label=names[k]) for k in (4, 3, 0, 1)], loc="outside upper center", ncols=2, fontsize=6.8, handlelength=1.4)
     fig.savefig(OUT / "fig4_features.pdf")
 
 
@@ -145,5 +160,23 @@ def figure6():
     print(B.groupby("t")[["agreement", "within", "transfer_acc"]].mean().round(2))
 
 
-for f in (figure2, figure3, figure4, figure5, figure6):
+def figureS1():
+    S = pd.read_csv(RES / "spectra_groups.csv")
+    S = S[(S.f >= 1) & (S.f <= 45)]
+    fig, ax = plt.subplots(3, 6, figsize=(7.2, 4.6), layout="constrained", sharex=True)
+    for a, (t, d) in zip(ax.flat, [(t, d) for t in NAMES for d in J[t]["ds"]]):
+        for y, c, l, n in ((0, "#444444", "-", "Controls"), (1, "#D55E00", (0, (4, 1.2)), "Patients")):
+            q = S[(S.task == t) & (S.ds == d) & (S.y == y)]
+            e = 1.96 * q.sd / np.sqrt(q.n)
+            a.fill_between(q.f, 10 * (q["mean"] - e), 10 * (q["mean"] + e), color=c, alpha=0.2, lw=0)
+            a.plot(q.f, 10 * q["mean"], color=c, ls=l, lw=1, label=n)
+        a.set_title(f"{DATASET.get(d, d)}\n{NAMES[t]}", fontsize=7)
+        a.set_xticks([1, 15, 30, 45])
+    fig.supxlabel("Frequency (Hz)", fontsize=8)
+    fig.supylabel("Relative power (dB)", fontsize=8)
+    fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7.5)
+    fig.savefig(OUT / "figS1_spectra.pdf")
+
+
+for f in (figure2, figure3, figure4, figure5, figure6, figureS1):
     f()

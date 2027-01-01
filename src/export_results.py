@@ -17,5 +17,5 @@ pd.DataFrame([c for c in C if c[2] == "difference"], columns="model task setting
     columns="setting").to_csv(OUT / "transfer_differences.csv", index=False)
 F = pd.read_csv("feature_effects.csv", low_memory=False).rename(columns=dict(k="n_datasets", g="g_average", lo="ci_low", hi="ci_high"))
 F.round(4).to_csv(OUT / "feature_effects.csv", index=False)
-for f in ("transfer_factors.csv", "sensitivity_average.csv", "feature_summary.json"):
+for f in ("transfer_factors.csv", "sensitivity_average.csv", "feature_summary.json", "spectra_groups.csv", "leave_one_out.csv", "eye_state_same_persons.csv"):
     shutil.copy(f, OUT / f)

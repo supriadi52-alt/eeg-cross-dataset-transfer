@@ -14,7 +14,7 @@ regression, EEGNet, EEG Conformer, Medformer and LaBraM.
 
 ```
 src/        code, one script per step
-results/    every number of the article, at the level of datasets and disorders
+results/    the results of the article, at the level of datasets and disorders
 figures/    figures 1-6 of the article; figure 1 is editable in draw.io
 ```
 
@@ -33,7 +33,10 @@ Tasks: `pd` Parkinson, `dep` depression, `sz` schizophrenia, `ad` Alzheimer. Set
 | `feature_effects.csv` | Every feature in every dataset: Hedges' g (patients minus controls), random-effects average, I2, p and q values, significance with fixed effects (`sig_fixed`), and the effects after age and sex, in the other eye state and OFF medication | Figure 3, RQ2 and RQ3 |
 | `feature_summary.json` | Effects of the summary features averaged over channels, effects per 1 Hz bin, counts of significant features | Figures 4 and 5 |
 | `transfer_factors.csv` | Performance within the dataset, agreement of effects, and share classified as patients, per test dataset | Figure 6 |
-| `sensitivity_average.csv` | Number of significant features with random effects, fixed effects and the Hartung-Knapp interval | Text |
+| `sensitivity_average.csv` | Number of significant features with random effects, fixed effects and the two forms of the Hartung-Knapp interval | Text |
+| `leave_one_out.csv` | Number of significant features when one dataset is left out | Text |
+| `eye_state_same_persons.csv` | Effects of the significant features in the two eye states of the same persons | Text |
+| `spectra_groups.csv` | Mean relative spectrum of patients and controls in each dataset | Figure S1 |
 
 In `feature_effects.csv`, `persists_*` is the outcome of each test and applies to features with `sig = True`. Absolute features
 (`abs`, `offset`, `activity`) are not given for BrainLat, because the amplitude of its groups differs.
@@ -81,8 +84,10 @@ python ../src/queue_deep.py matched    #    the same with matched size
 python ../src/summarise_transfer.py    # 7  balanced accuracy, AUROC, intervals
 python ../src/summarise_features.py    # 8  summary features and counts
 python ../src/sensitivity.py           #    other ways of averaging
+python ../src/robustness.py            #    one dataset left out, eye states of the same persons
+python ../src/spectra.py               #    mean spectra of patients and controls
 python ../src/export_results.py ../results  # 9
-python ../src/figures.py               #    figures 2 to 6, from the files in results/
+python ../src/figures.py               #    figures 2 to 6 and S1, from the files in results/
 ```
 
 All steps can be interrupted and repeated; finished recordings and runs are skipped. The number of parallel processes is set with `NJ`.
