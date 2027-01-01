@@ -1,4 +1,4 @@
-"""Figures 2 to 6 of the article and supplementary figure S1, drawn from the files in results/. Optional argument: output folder."""
+"""Figures 2 to 6 of the article and figure A1 (appendix), drawn from the files in results/. Optional argument: output folder."""
 
 import json, sys
 from pathlib import Path
@@ -160,23 +160,27 @@ def figure6():
     print(B.groupby("t")[["agreement", "within", "transfer_acc"]].mean().round(2))
 
 
-def figureS1():
+def figureA1():
     S = pd.read_csv(RES / "spectra_groups.csv")
     S = S[(S.f >= 1) & (S.f <= 45)]
-    fig, ax = plt.subplots(3, 6, figsize=(7.2, 4.6), layout="constrained", sharex=True)
+    fig, ax = plt.subplots(5, 4, figsize=(WIDTH, 6.6), layout="constrained", sharex=True)
     for a, (t, d) in zip(ax.flat, [(t, d) for t in NAMES for d in J[t]["ds"]]):
         for y, c, l, n in ((0, "#444444", "-", "Controls"), (1, "#D55E00", (0, (4, 1.2)), "Patients")):
             q = S[(S.task == t) & (S.ds == d) & (S.y == y)]
             e = 1.96 * q.sd / np.sqrt(q.n)
             a.fill_between(q.f, 10 * (q["mean"] - e), 10 * (q["mean"] + e), color=c, alpha=0.2, lw=0)
             a.plot(q.f, 10 * q["mean"], color=c, ls=l, lw=1, label=n)
-        a.set_title(f"{DATASET.get(d, d)}\n{NAMES[t]}", fontsize=7)
+        a.set_title(f"{DATASET.get(d, d)} ({NAMES[t]})", fontsize=6.5)
         a.set_xticks([1, 15, 30, 45])
     fig.supxlabel("Frequency (Hz)", fontsize=8)
     fig.supylabel("Relative power (dB)", fontsize=8)
-    fig.legend(*ax[0, 0].get_legend_handles_labels(), loc="outside upper center", ncols=2, fontsize=7.5)
-    fig.savefig(OUT / "figS1_spectra.pdf")
+    for a in ax[4, 2:]:
+        a.axis("off")
+    for a in ax[3, 2:]:
+        a.tick_params(labelbottom=True)
+    ax[4, 2].legend(*ax[0, 0].get_legend_handles_labels(), loc="center left", fontsize=7.5)
+    fig.savefig(OUT / "figA1_spectra.pdf")
 
 
-for f in (figure2, figure3, figure4, figure5, figure6, figureS1):
+for f in (figure2, figure3, figure4, figure5, figure6, figureA1):
     f()

@@ -36,7 +36,7 @@ Tasks: `pd` Parkinson, `dep` depression, `sz` schizophrenia, `ad` Alzheimer. Set
 | `sensitivity_average.csv` | Number of significant features with random effects, fixed effects and the two forms of the Hartung-Knapp interval | Text |
 | `leave_one_out.csv` | Number of significant features when one dataset is left out | Text |
 | `eye_state_same_persons.csv` | Effects of the significant features in the two eye states of the same persons | Text |
-| `spectra_groups.csv` | Mean relative spectrum of patients and controls in each dataset | Figure S1 |
+| `spectra_groups.csv` | Mean relative spectrum of patients and controls in each dataset | Figure A1 |
 
 In `feature_effects.csv`, `persists_*` is the outcome of each test and applies to features with `sig = True`. Absolute features
 (`abs`, `offset`, `activity`) are not given for BrainLat, because the amplitude of its groups differs.
@@ -87,7 +87,7 @@ python ../src/sensitivity.py           #    other ways of averaging
 python ../src/robustness.py            #    one dataset left out, eye states of the same persons
 python ../src/spectra.py               #    mean spectra of patients and controls
 python ../src/export_results.py ../results  # 9
-python ../src/figures.py               #    figures 2 to 6 and S1, from the files in results/
+python ../src/figures.py               #    figures 2 to 6 and A1, from the files in results/
 ```
 
 All steps can be interrupted and repeated; finished recordings and runs are skipped. The number of parallel processes is set with `NJ`.
